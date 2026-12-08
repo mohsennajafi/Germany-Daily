@@ -6,5 +6,5 @@
  */
 window.GD_SUPABASE_CONFIG = {
   url: "https://fmxhgxxzlplxmvvizsmf.supabase.cohttps://YOUR-PROJECT.supabase.co",
-  anonKey: "sb_secret_BOCMQVbYPdJB9RjLeQIMDw_yyRZPria"
+  anonKey: "sb_publishable_3tTVIhaphWd1eEhyoPAoiQ_xnt99qrs"
 };
