@@ -20,21 +20,38 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#1e3a8a" />
+  <meta name="description" content="German Daily؛ یادگیری روزانه واژگان، افعال و گرامر آلمانی با مرور هوشمند." />
+  <meta name="apple-mobile-web-app-title" content="German Daily" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="author" content="mohsen.najafi.najafi@gmail.com" />
+  <meta name="author" content="German Daily" />
   <title>German Daily</title>
+  <script src="./js/i18n.js"></script>
+  <script src="./js/license.js"></script>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
     <style>
 /**
  * German Daily – استایل‌ها (CSS)
  * ------------------------------------------------------------
- * تماس با توسعه‌دهنده / Contact
- *   ایمیل  : mohsen.najafi.najafi@gmail.com
- *   تلفن   : 00989177662400
+ * German Daily – PWA
  * ------------------------------------------------------------
  */
+
+/* ===== حساب کاربری و نصب PWA ===== */
+.header-actions{display:flex;align-items:center;gap:7px}
+#ui-lang{appearance:none;-webkit-appearance:none;max-width:92px;text-align:center;font-family:inherit}
+#ui-lang option{color:#0f172a;background:#fff}
+.account-panel{position:fixed;inset:0;background:rgba(2,6,23,.78);z-index:200;display:flex;align-items:center;justify-content:center;padding:18px}
+.account-card{width:100%;max-width:420px;background:#1e293b;border:1px solid #475569;border-radius:18px;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.account-card h2{font-size:1.1rem;margin-bottom:8px}
+.account-card input{width:100%;margin:7px 0;background:#0f172a;border:1px solid #475569;color:#fff;padding:12px;border-radius:10px;font-size:.95rem}
+.account-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.account-note{font-size:.76rem;color:#94a3b8;line-height:1.7;margin-top:12px}
+.account-status{font-size:.82rem;min-height:22px;margin-top:9px;color:#7dd3fc}
+.sync-indicator{font-size:.7rem;color:#bfdbfe;margin-top:3px}
+@media(max-width:380px){.header-action{padding:6px;font-size:.66rem}.badge{display:none}}
 
 /* ===== متغیرهای رنگ و پایه ===== */
 :root{--bg:#0f172a;--card:#1e293b;--primary:#3b82f6;--accent:#38bdf8;--text:#f1f5f9;--muted:#94a3b8;--success:#22c55e;--danger:#ef4444;--radius:14px}
@@ -46,13 +63,20 @@ body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background
 .app{max-width:520px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;padding-bottom:calc(56px + env(safe-area-inset-bottom))}
 
 /* ===== هدر و نوار تب‌ها ===== */
-header{background:linear-gradient(135deg,#1e3a8a,#1e40af);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;box-shadow:0 2px 10px rgba(0,0,0,.25)}
-header h1{font-size:1.1rem;font-weight:700}
-.badge{background:rgba(255,255,255,.15);padding:3px 10px;border-radius:20px;font-size:.72rem}
-nav{display:flex;background:var(--card);border-bottom:1px solid #334155;overflow-x:auto;scrollbar-width:none}
+header{background:linear-gradient(135deg,#1e3a8a 0%,#1d4ed8 55%,#0ea5e9 130%);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;box-shadow:0 4px 18px rgba(14,30,80,.45)}
+header h1{font-size:1.1rem;font-weight:800;letter-spacing:.2px;text-shadow:0 1px 6px rgba(0,0,0,.3)}
+.badge{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.25);padding:3px 11px;border-radius:20px;font-size:.72rem;backdrop-filter:blur(4px)}
+nav{display:flex;gap:6px;padding:9px 8px 8px;background:linear-gradient(180deg,#1e293b,#172033);border-bottom:1px solid #334155;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity}
 nav::-webkit-scrollbar{display:none}
-nav button{flex:1;min-width:60px;background:none;border:none;color:var(--muted);padding:11px 5px;font-size:.76rem;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
-nav button.active{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
+nav button{flex:1;min-width:64px;display:flex;flex-direction:column;align-items:center;gap:5px;background:transparent;border:1px solid transparent;color:var(--muted);padding:7px 4px 6px;font-size:.7rem;cursor:pointer;white-space:nowrap;border-radius:14px;scroll-snap-align:center;transition:background .2s,transform .15s,border-color .2s,color .2s}
+nav button .ico{width:36px;height:36px;display:grid;place-items:center;font-size:1.12rem;border-radius:12px;background:rgba(148,163,184,.14);filter:grayscale(.55);transition:background .2s,box-shadow .2s,transform .2s,filter .2s}
+nav button:active{transform:scale(.94)}
+nav button.active{color:#fff;font-weight:700;background:linear-gradient(180deg,rgba(59,130,246,.22),rgba(56,189,248,.08));border-color:rgba(56,189,248,.45)}
+nav button.active .ico{background:linear-gradient(135deg,var(--c1,#38bdf8),var(--c2,#3b82f6));filter:none;transform:translateY(-1px) scale(1.05);box-shadow:0 5px 14px color-mix(in srgb,var(--c2,#3b82f6) 55%,transparent)}
+.header-action{border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.14);color:#fff;border-radius:999px;padding:7px 12px;font-size:.72rem;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .2s,transform .15s}
+.header-action:active{transform:scale(.95)}
+#account-open::before{content:"👤 "}
+#pwa-install{background:linear-gradient(135deg,#22c55e,#16a34a);border-color:rgba(255,255,255,.4)}
 
 /* ===== کارت واژه (تب «امروز») ===== */
 .content{flex:1;padding:14px;overflow-y:auto;-webkit-overflow-scrolling:touch}
@@ -60,6 +84,8 @@ nav button.active{color:var(--accent);border-bottom-color:var(--accent);font-wei
 .word-main{font-size:1.55rem;font-weight:700;text-align:center;direction:ltr;margin-bottom:4px}
 .ipa{font-size:.9rem;color:var(--accent);text-align:center;direction:ltr;margin-bottom:8px;font-family:ui-monospace,monospace}
 .persian{font-size:1.15rem;text-align:center;margin-bottom:12px}
+.persian .mean-item{text-align:center;margin:3px 0;line-height:1.5}
+.persian .mean-n{display:inline-flex;align-items:center;justify-content:center;min-width:1.15rem;height:1.15rem;border-radius:50%;background:rgba(56,189,248,.2);color:var(--accent);font-size:.72rem;font-weight:700;margin-left:6px}
 .plural{font-size:.95rem;text-align:center;direction:ltr;margin:-2px 0 8px;color:var(--text,#e5e7eb)}
 .plural .lbl{color:var(--muted);font-size:.72rem;margin-right:6px}
 .plural .none{color:var(--muted);font-size:.8rem}
@@ -129,6 +155,23 @@ select,input[type=number]{background:#0f172a;border:1px solid #475569;color:#fff
 
 /* ===== جمع اسم با مثال، لایتنر، تب متن (نسخهٔ ۴) ===== */
 .btn.danger{background:#dc2626}
+.btn.recording{background:var(--danger)!important;animation:pulse-rec 1.2s ease-in-out infinite}
+@keyframes pulse-rec{0%,100%{opacity:1}50%{opacity:.7}}
+.practice-box{margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #334155}
+.tr-sample-text{background:#0f172a;border:1px solid #475569;border-radius:10px;padding:12px 14px;margin-top:8px;direction:ltr;text-align:left;line-height:1.75;font-size:1.05rem;color:#e2e8f0;white-space:pre-wrap}
+.tr-sample-text .sample-label{font-size:.75rem;color:var(--accent);margin-bottom:6px;display:block}
+.tr-sample-text .sample-actions{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}
+.tr-sample-text .sample-actions button{flex:none;min-width:auto;padding:7px 12px;font-size:.8rem}
+.tr-compare{margin-top:10px;background:#0f172a;border:1px solid #475569;border-radius:10px;padding:12px 14px}
+.tr-compare h4{font-size:.85rem;color:var(--accent);margin-bottom:8px}
+.tr-compare .cmp-row{margin-bottom:10px}
+.tr-compare .cmp-label{font-size:.72rem;color:var(--muted);margin-bottom:3px}
+.tr-compare .cmp-text{direction:ltr;text-align:left;line-height:1.9;font-size:.98rem;word-break:break-word}
+.tr-compare .ok{background:rgba(34,197,94,.25);color:#86efac;border-radius:3px;padding:0 2px}
+.tr-compare .bad{background:rgba(239,68,68,.28);color:#fca5a5;border-radius:3px;padding:0 2px;text-decoration:line-through}
+.tr-compare .miss{background:rgba(251,191,36,.22);color:#fcd34d;border-radius:3px;padding:0 2px}
+.tr-compare .score{font-size:.9rem;margin-top:8px;color:var(--accent)}
+.tr-compare .score b{font-size:1.1rem}
 .example.pl-ex{border-right:3px solid #fbbf24}
 .example .lbl2{color:#fbbf24;font-size:.7rem;margin-bottom:3px}
 .leitner-boxes{display:flex;gap:6px;margin:12px 0}
@@ -160,17 +203,22 @@ select,input[type=number]{background:#0f172a;border:1px solid #475569;color:#fff
   <div class="app">
     <header>
       <h1>🇩🇪 German Daily</h1>
-      <div class="badge" id="day-info">—</div>
+      <div class="header-actions">
+        <div class="badge" id="day-info">—</div>
+        <select class="header-action i18n-skip" id="ui-lang" aria-label="Sprache / زبان" title="Sprache / زبان"><option value="fa">فارسی</option><option value="de">Deutsch</option></select>
+        <button class="header-action" id="pwa-install" type="button" hidden>＋ نصب</button>
+        <button class="header-action" id="account-open" type="button">ورود</button>
+      </div>
     </header>
     <nav id="main-nav">
-      <button class="active" data-tab="daily">امروز</button>
-      <button data-tab="leitner">لایتنر</button>
-      <button data-tab="text">متن</button>
-      <button data-tab="search">جستجو</button>
-      <button data-tab="verbs">افعال</button>
-      <button data-tab="grammar">گرامر</button>
-      <button data-tab="ai">هوش مصنوعی</button>
-      <button data-tab="settings">تنظیمات</button>
+      <button class="active" data-tab="daily"><span class="ico" style="--c1:#38bdf8;--c2:#2563eb">📅</span><span class="lbl">امروز</span></button>
+      <button data-tab="leitner"><span class="ico" style="--c1:#f472b6;--c2:#db2777">🧠</span><span class="lbl">لایتنر</span></button>
+      <button data-tab="text"><span class="ico" style="--c1:#a78bfa;--c2:#7c3aed">📝</span><span class="lbl">متن</span></button>
+      <button data-tab="search"><span class="ico" style="--c1:#34d399;--c2:#059669">🔍</span><span class="lbl">جستجو</span></button>
+      <button data-tab="verbs"><span class="ico" style="--c1:#fbbf24;--c2:#d97706">⚡</span><span class="lbl">افعال</span></button>
+      <button data-tab="grammar"><span class="ico" style="--c1:#60a5fa;--c2:#1d4ed8">📚</span><span class="lbl">گرامر</span></button>
+      <button data-tab="ai"><span class="ico" style="--c1:#c084fc;--c2:#9333ea">✨</span><span class="lbl">هوش مصنوعی</span></button>
+      <button data-tab="settings"><span class="ico" style="--c1:#94a3b8;--c2:#475569">⚙️</span><span class="lbl">تنظیمات</span></button>
     </nav>
     <div class="content" id="content">
       <div id="tab-daily">
@@ -197,11 +245,25 @@ select,input[type=number]{background:#0f172a;border:1px solid #475569;color:#fff
             <span>جهت ترجمه</span>
             <select id="tr-dir"><option value="de|fa">آلمانی ← فارسی</option><option value="fa|de">فارسی ← آلمانی</option></select>
           </div>
-          <textarea id="tr-input" class="tr-input" placeholder="متن آلمانی را بنویسید یا Paste کنید…" spellcheck="false"></textarea>
+
+          <!-- تمرین خواندن (حالت شنیداری) -->
+          <div class="practice-box">
+            <div class="settings-row" style="padding-top:0;margin-bottom:6px">
+              <span>تمرین خواندن</span>
+              <select id="tr-sample" style="max-width:58%">
+                <option value="">— انتخاب متن نمونه —</option>
+              </select>
+            </div>
+            <div id="tr-sample-text" class="tr-sample-text hidden"></div>
+            <div id="tr-compare" class="tr-compare hidden"></div>
+          </div>
+
+          <textarea id="tr-input" class="tr-input" placeholder="متن آلمانی را بنویسید، Paste کنید یا با میکروفون بخوانید…" spellcheck="false"></textarea>
           <div class="btn-row">
             <button class="btn" id="btn-tr-go">ترجمه و تحلیل</button>
             <button class="btn secondary" id="btn-tr-paste" style="flex:none;min-width:70px">Paste</button>
-            <button class="btn secondary" id="btn-tr-speak" style="flex:none;min-width:56px">🔊</button>
+            <button class="btn secondary" id="btn-tr-speak" style="flex:none;min-width:56px" title="تلفظ متن">🔊</button>
+            <button class="btn secondary" id="btn-tr-mic" style="flex:none;min-width:56px" title="دیکته با صدا — متن را بخوانید تا تایپ شود">🎤</button>
             <button class="btn secondary" id="btn-tr-clear" style="flex:none;min-width:56px">پاک</button>
           </div>
           <div id="tr-status" class="status hidden"></div>
@@ -259,6 +321,17 @@ select,input[type=number]{background:#0f172a;border:1px solid #475569;color:#fff
             <span>فصل</span>
             <select id="filter-chapter"><option value="">همه</option></select>
           </div>
+          <div class="settings-row">
+            <span>سطح</span>
+            <select id="filter-level">
+              <option value="">همه‌ی سطح‌ها</option>
+              <option value="A1">A1 · مبتدی</option>
+              <option value="A2">A2 · مقدماتی</option>
+              <option value="B1">B1 · متوسط</option>
+              <option value="B2">B2 · بالاتر از متوسط</option>
+              <option value="C1">C1 · پیشرفته</option>
+            </select>
+          </div>
           <hr style="border:none;border-top:1px solid #334155;margin:14px 0" />
           <h3 style="font-size:.95rem;margin-bottom:8px">تنظیمات هوش مصنوعی</h3>
           <p class="hint" style="margin-bottom:8px">کلید API خود را وارد کنید (OpenAI، Groq، OpenRouter یا سازگار با OpenAI). فقط روی دستگاه شما ذخیره می‌شود.</p>
@@ -277,18 +350,66 @@ select,input[type=number]{background:#0f172a;border:1px solid #475569;color:#fff
           <div style="margin-top:18px">
             <button class="btn" id="btn-reset" style="width:100%">شروع مجدد (روز ۱)</button>
           </div>
-          <p style="margin-top:14px;font-size:.78rem;color:var(--muted);text-align:center">نسخه هوشمند • داده و کلید API فقط روی دستگاه شماست</p>
-          <!-- اطلاعات تماس با توسعه‌دهنده -->
+          <p style="margin-top:14px;font-size:.78rem;color:var(--muted);text-align:center">نسخه هوشمند • تنظیمات شخصی روی دستگاه شما ذخیره می‌شود</p>
           <div class="about">
-            <div>تماس با توسعه‌دهنده</div>
-            <div>Mohsen Najafi</div>
-            <div>✉️ <a href="mailto:mohsen.najafi.najafi@gmail.com">mohsen.najafi.najafi@gmail.com</a></div>
-            <div>📞 <a href="tel:+989177662400">00989177662400</a></div>
+            <div>German Daily · یادگیری روزانه زبان آلمانی</div>
+            <div>نسخه PWA</div>
+            <div style="margin-top:10px;font-weight:700;color:var(--text)">توسعه‌دهنده: Mohsen Najafi</div>
+            <div><a href="tel:00989177662400">تلفن: 00989177662400</a></div>
+            <div><a href="mailto:Mohsen.Najafi.Najafi@gmail.com">ایمیل: Mohsen.Najafi.Najafi@gmail.com</a></div>
           </div>
         </div>
       </div>
     </div>
   </div>
+
+  <section id="account-panel" class="account-panel hidden" role="dialog" aria-modal="true" aria-labelledby="account-title">
+    <div class="account-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+        <h2 id="account-title">حساب German Daily</h2>
+        <button id="account-close" class="close-btn" type="button" aria-label="بستن">×</button>
+      </div>
+      <p id="account-summary" class="hint">برای همگام‌سازی پیشرفت بین دستگاه‌ها وارد شوید. استفاده آفلاین و مهمان همچنان فعال است.</p>
+      <div id="account-form">
+        <input id="auth-email" type="email" autocomplete="email" placeholder="ایمیل" />
+        <input id="auth-password" type="password" dir="ltr" autocomplete="current-password" autocapitalize="off" spellcheck="false" placeholder="رمز عبور (حداقل ۶ کاراکتر)" />
+        <label style="display:flex;gap:6px;align-items:center;font-size:.8rem;color:#94a3b8;margin:2px 0 6px"><input id="auth-show" type="checkbox" style="width:auto;margin:0" /> نمایش رمز</label>
+        <div class="account-actions">
+          <button class="btn" id="auth-signin" type="button">ورود با ایمیل</button>
+          <button class="btn secondary" id="auth-signup" type="button">ثبت‌نام</button>
+        </div>
+        <button class="btn secondary" id="auth-google" type="button" style="width:100%;margin-top:8px">ادامه با Google</button>
+        <button class="btn secondary" id="auth-reset" type="button" style="width:100%;margin-top:8px">بازیابی رمز عبور</button>
+      </div>
+      <div id="auth-otp-box" class="hidden">
+        <p class="hint" id="auth-otp-hint">کد ۶ رقمی ارسال‌شده به ایمیل را اینجا وارد کنید (بدون نیاز به باز کردن لینک).</p>
+        <input id="auth-otp" type="text" dir="ltr" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="کد ایمیل" />
+        <button class="btn" id="auth-otp-ok" type="button" style="width:100%;margin-top:6px">تأیید کد</button>
+      </div>
+      <div id="auth-newpass-box" class="hidden">
+        <p class="hint">رمز عبور جدید را وارد کنید.</p>
+        <input id="auth-newpass" type="password" dir="ltr" autocomplete="new-password" placeholder="رمز جدید (حداقل ۶ کاراکتر)" />
+        <button class="btn" id="auth-newpass-ok" type="button" style="width:100%;margin-top:6px">ثبت رمز جدید</button>
+      </div>
+      <div id="lic-box" style="margin-top:12px;padding-top:12px;border-top:1px solid #334155">
+        <div id="lic-current" class="hint"></div>
+        <div id="lic-redeem-box">
+          <input id="lic-key" type="text" dir="ltr" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="کد لایسنس (XXXX-XXXX-XXXX-XXXX)" />
+          <button class="btn" id="lic-redeem" type="button" style="width:100%;margin-top:6px">فعال‌سازی لایسنس</button>
+          <p class="hint" id="lic-login-hint">برای فعال‌سازی ابتدا با ایمیل یا Google وارد حساب شوید.</p>
+        </div>
+      </div>
+      <div id="account-signed" class="hidden">
+        <div id="account-user" class="hint"></div>
+        <div class="account-actions">
+          <button class="btn" id="auth-sync" type="button">همگام‌سازی اکنون</button>
+          <button class="btn secondary" id="auth-signout" type="button">خروج</button>
+        </div>
+      </div>
+      <div id="auth-status" class="account-status" role="status" aria-live="polite"></div>
+      <p class="account-note">حساب کاربری برای پشتیبان‌گیری و همگام‌سازی ابری است. برنامه بدون ورود نیز روی همین دستگاه قابل استفاده می‌ماند.</p>
+    </div>
+  </section>
 
   <div id="modal" class="modal hidden">
     <div class="modal-content">
@@ -312,17 +433,13 @@ select,input[type=number]{background:#0f172a;border:1px solid #475569;color:#fff
   window.GD = window.GD || {};
 
   // اطلاعات توسعه‌دهنده
-  GD.AUTHOR = {
-    name: "Mohsen Najafi",
-    email: "mohsen.najafi.najafi@gmail.com",
-    phone: "00989177662400"
-  };
+  GD.AUTHOR = { name: "German Daily" };
 
   // کلیدهای ذخیره‌سازی در localStorage
   GD.KEYS = {
     SETTINGS: "gd_v3",        // تنظیمات کاربر
-    WORDS:    "gd_words_v6",  // کش لیست واژگان (v6: ۱۶۴۶ واژه + مثال جمع)
-    GRAMMAR:  "gd_gram_v3",   // کش درس‌های گرامر
+    WORDS:    "gd_words_v26",  // کش لیست واژگان (v26: ۵۰۲۹ واژه؛ v25: ۳۷۷۴ واژه؛ v24: ۳۵۸۰ واژه؛ v23: صرف کامل ~۳۰۰ فعل دیگر؛ v22: صرف کامل ۱۰ فعل جدید؛ v21: +۲۶ واژه Begegnungen B1؛ v20: ۳۴۴۶ واژه + حمل‌ونقل، غذا، رسانه و حروف ربط Begegnungen)
+    GRAMMAR:  "gd_gram_v6",   // کش درس‌های گرامر (v6: ۶۶ درس + آزمون)
     CUSTOM:   "gd_custom_v3"  // واژه‌های ساخته‌شده با هوش مصنوعی
   };
 
@@ -345,6 +462,7 @@ select,input[type=number]{background:#0f172a;border:1px solid #475569;color:#fff
       startDate: new Date().toISOString().slice(0, 10),   // تاریخ شروع (برای شمارش روز)
       onlyVerbs: false,                                   // فقط افعال
       chapter: "",                                        // فیلتر فصل
+      level: "",                                          // فیلتر سطح (A1 تا B2؛ خالی = همه)
       known: {},                                          // واژه‌های یادگرفته‌شده
       leitner: {},                                        // لایتنر: {واژه: {b: جعبه ۱..۵, d: تاریخ مرور بعدی}}
       apiKey: "",                                         // کلید API
@@ -421,6 +539,7 @@ select,input[type=number]{background:#0f172a;border:1px solid #475569;color:#fff
   // 3) اگر JSON در دسترس نبود، از CSV پشتیبان استفاده کن
   GD.loadData = async function () {
     const S = GD.state;
+    if (window.GD_LICENSE) await GD_LICENSE.preload();   // محتوای پولیِ ذخیره‌شده (IndexedDB)
 
     // --- مرحله ۱: کش ---
     try {
@@ -468,7 +587,9 @@ select,input[type=number]{background:#0f172a;border:1px solid #475569;color:#fff
     try {
       const [wRes, gRes] = await Promise.all([fetch(GD.PATHS.WORDS), fetch(GD.PATHS.GRAMMAR)]);
       const newW = await wRes.json(), newG = await gRes.json();
-      if (newW.length !== S.words.length - S.customWords.length) {
+      const gramChanged = JSON.stringify(newG.map(x => x.id + ":" + (x.quiz ? x.quiz.length : 0) + ":" + (x.examples ? x.examples.length : 0))) !==
+                          JSON.stringify(S.grammar.map(x => x.id + ":" + (x.quiz ? x.quiz.length : 0) + ":" + (x.examples ? x.examples.length : 0)));
+      if (newW.length !== (S.fullCount || (S.words.length - S.customWords.length)) || gramChanged) {
         S.words = newW;
         S.grammar = newG;
         GD.mergeCustom();
@@ -484,8 +605,13 @@ select,input[type=number]{background:#0f172a;border:1px solid #475569;color:#fff
   GD.mergeCustom = function () {
     const S = GD.state;
     // ابتدا واژه‌های شخصی قبلی را حذف می‌کنیم تا تکراری نشوند
-    S.words = S.words.filter(w => !w._custom);
+    const fullWords = S.words.filter(w => !w._custom && !w._prem);
+    S.fullCount = fullWords.length;
+    // محدودسازی بر اساس لایسنس (رایگان: A1 با ۲۰۰ لغت)
+    S.words = window.GD_LICENSE ? GD_LICENSE.filterWords(fullWords) : fullWords;
     for (const c of S.customWords) { c._custom = true; S.words.unshift(c); }
+    // درس‌های گرامر پولی (سطح‌های بالاتر) فقط با لایسنس
+    if (window.GD_LICENSE) S.grammar = (S.grammar || []).filter(g => !g._prem).concat(GD_LICENSE.premiumGrammar());
     S.verbs = S.words.filter(w => w.f); // فیلد f فقط برای افعال پر است
   };
 
@@ -496,7 +622,7 @@ select,input[type=number]{background:#0f172a;border:1px solid #475569;color:#fff
     if (lines.length < 2) return [];
     const delim = lines[0].includes(";") ? ";" : ",";
     const headers = lines[0].split(delim).map(h => h.trim().replace(/^\uFEFF/, ""));
-    const map = {german:"g",ipa:"i",persian:"p",example_de:"ed",example_fa:"ef",chapter:"c",plural:"pl",plural_de:"pld",plural_fa:"plf",formen:"f",praeteritum:"pt",praeteritum_fa:"ptf",perfekt:"pf",perfekt_fa:"pff",plusquamperfekt:"pq",plusquamperfekt_fa:"pqf",futur:"fu",futur_fa:"fuf",konj_praesens:"kp",konj_praeteritum:"kpt",konj_perfekt:"kpf",konj_plusquamperfekt:"kpq",konj_futur:"kfu",konj_praeteritum_fa:"kptf",konj_perfekt_fa:"kpff",konj_plusquamperfekt_fa:"kpqf",konj_futur_fa:"kfuf"};
+    const map = {german:"g",ipa:"i",persian:"p",example_de:"ed",example_fa:"ef",chapter:"c",level:"lv",plural:"pl",plural_de:"pld",plural_fa:"plf",formen:"f",praeteritum:"pt",praeteritum_fa:"ptf",perfekt:"pf",perfekt_fa:"pff",plusquamperfekt:"pq",plusquamperfekt_fa:"pqf",futur:"fu",futur_fa:"fuf",konj_praesens:"kp",konj_praeteritum:"kpt",konj_perfekt:"kpf",konj_plusquamperfekt:"kpq",konj_futur:"kfu",konj_praeteritum_fa:"kptf",konj_perfekt_fa:"kpff",konj_plusquamperfekt_fa:"kpqf",konj_futur_fa:"kfuf"};
     const out = [];
     for (let i = 1; i < lines.length; i++) {
       const cols = GD.splitCSV(lines[i], delim);
@@ -554,6 +680,384 @@ select,input[type=number]{background:#0f172a;border:1px solid #475569;color:#fff
   if (window.speechSynthesis) speechSynthesis.onvoiceschanged = () => { voicesReady = true; };
 
   // ==================================================================
+  // دیکته / Speech-to-Text (حالت شنیداری تب متن)
+  // کاربر متن را می‌خواند → تایپ می‌شود → سپس می‌تواند ترجمه کند
+  // ==================================================================
+  GD._recog = null;
+  GD._recogActive = false;
+
+  GD.getSpeechLang = function () {
+    // اگر تمرین خواندن فعال است، همیشه آلمانی
+    if (GD._practiceTarget) return "de-DE";
+    const dir = (GD.$("tr-dir") && GD.$("tr-dir").value) || "de|fa";
+    return dir === "fa|de" ? "fa-IR" : "de-DE";
+  };
+
+  GD.stopDictation = function () {
+    const wasActive = GD._recogActive;
+    if (GD._recog) {
+      try { GD._recog.stop(); } catch (e) {}
+      try { GD._recog.abort(); } catch (e) {}
+    }
+    GD._recogActive = false;
+    const btn = GD.$("btn-tr-mic");
+    if (btn) {
+      btn.classList.remove("recording");
+      btn.textContent = "🎤";
+      btn.title = "دیکته با صدا — متن را بخوانید تا تایپ شود";
+    }
+    // onend ممکن است afterDictationEnd را صدا بزند؛ برای اطمینان یک بار اینجا هم چک می‌کنیم
+    if (wasActive) {
+      setTimeout(() => {
+        // فقط اگر onend هنوز آن را صدا نزده باشد
+        const st = GD.$("tr-status");
+        if (st && (!st.textContent || st.textContent.indexOf("دریافت") < 0 && st.textContent.indexOf("empfangen") < 0)) {
+          GD.afterDictationEnd();
+        }
+      }, 200);
+    }
+  };
+
+  // تشخیص iOS / Safari (پشتیبانی ضعیف از continuous)
+  GD.isIOS = function () {
+    return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  };
+
+  GD.startDictation = function () {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+      alert("مرورگر شما از تشخیص گفتار پشتیبانی نمی‌کند.\nروی آیفون از Safari استفاده کنید و صفحه را با HTTPS باز کنید.\nروی اندروید Chrome بهتر کار می‌کند.");
+      return;
+    }
+    if (GD._recogActive) {
+      GD.stopDictation();
+      return;
+    }
+
+    // قطع TTS اگر در حال پخش است
+    if (window.speechSynthesis) speechSynthesis.cancel();
+
+    const isIOS = GD.isIOS();
+    const recog = new SR();
+    GD._recog = recog;
+    recog.lang = GD.getSpeechLang();
+    // روی iOS حالت continuous معمولاً فوراً قطع می‌شود → false
+    recog.continuous = !isIOS;
+    recog.interimResults = true;
+    recog.maxAlternatives = 1;
+
+    let finalText = (GD.$("tr-input").value || "").replace(/\s+$/, "");
+    if (finalText && !/[\s\n]$/.test(finalText)) finalText += " ";
+
+    // پرچم برای جلوگیری از race بین onstart / onend
+    let started = false;
+    let gotResult = false;
+
+    recog.onstart = () => {
+      started = true;
+      GD._recogActive = true;
+      const btn = GD.$("btn-tr-mic");
+      if (btn) {
+        btn.classList.add("recording");
+        btn.textContent = "⏹";
+        btn.title = "توقف دیکته";
+      }
+      const hint = isIOS
+        ? "در حال گوش دادن… جمله را بخوانید (روی آیفون بعد از هر جمله دوباره 🎤 بزنید)"
+        : "در حال گوش دادن… متن را بلند بخوانید (دوباره بزنید برای توقف)";
+      GD.trStatus(hint, false);
+    };
+
+    recog.onresult = (ev) => {
+      gotResult = true;
+      let interim = "";
+      for (let i = ev.resultIndex; i < ev.results.length; i++) {
+        const r = ev.results[i];
+        if (r.isFinal) {
+          finalText += r[0].transcript + " ";
+        } else {
+          interim += r[0].transcript;
+        }
+      }
+      const ta = GD.$("tr-input");
+      if (ta) {
+        ta.value = (finalText + interim).trimStart();
+        ta.scrollTop = ta.scrollHeight;
+      }
+    };
+
+    recog.onerror = (ev) => {
+      console.warn("SpeechRecognition error:", ev.error);
+      // روی iOS گاهی aborted یا no-speech بلافاصله می‌آید
+      if (ev.error === "aborted") return;
+      let msg = "خطای تشخیص گفتار";
+      if (ev.error === "not-allowed" || ev.error === "service-not-allowed") {
+        msg = "دسترسی به میکروفون داده نشد.\nتنظیمات → Safari → میکروفون را برای این سایت روشن کنید.";
+      } else if (ev.error === "no-speech") {
+        msg = isIOS
+          ? "صدایی شنیده نشد. دوباره 🎤 بزنید و واضح‌تر صحبت کنید."
+          : "صدایی شنیده نشد. دوباره امتحان کنید.";
+      } else if (ev.error === "network") {
+        msg = "برای تشخیص گفتار به اینترنت نیاز است.";
+      } else if (ev.error === "audio-capture") {
+        msg = "میکروفون در دسترس نیست یا توسط برنامه دیگری استفاده می‌شود.";
+      }
+      GD.trStatus(msg, true);
+      GD._recogActive = false;
+      const btn = GD.$("btn-tr-mic");
+      if (btn) {
+        btn.classList.remove("recording");
+        btn.textContent = "🎤";
+        btn.title = "دیکته با صدا — متن را بخوانید تا تایپ شود";
+      }
+    };
+
+    recog.onend = () => {
+      // اگر هنوز «می‌خواهیم» فعال باشد و روی iOS نتیجه گرفته‌ایم، متوقف می‌شویم
+      // (continuous روی iOS عملاً کار نمی‌کند)
+      if (!GD._recogActive) return;
+
+      GD._recogActive = false;
+      const btn = GD.$("btn-tr-mic");
+      if (btn) {
+        btn.classList.remove("recording");
+        btn.textContent = "🎤";
+        btn.title = "دیکته با صدا — متن را بخوانید تا تایپ شود";
+      }
+
+      if (gotResult) {
+        GD.afterDictationEnd();
+      } else if (started) {
+        // شروع شده ولی نتیجه‌ای نیامده (معمولاً روی iOS)
+        GD.trStatus(
+          isIOS
+            ? "دیکته تمام شد. اگر متن نیامد، دوباره 🎤 بزنید و واضح‌تر بخوانید."
+            : "دیکته تمام شد",
+          false
+        );
+      }
+    };
+
+    try {
+      // روی بعضی نسخه‌های iOS باید کمی تأخیر کوتاه بعد از gesture باشد
+      if (isIOS) {
+        setTimeout(() => {
+          try { recog.start(); }
+          catch (e) {
+            console.error(e);
+            GD.trStatus("نتوانست دیکته را شروع کند. صفحه را رفرش کنید یا Safari را دوباره باز کنید.", true);
+            GD._recogActive = false;
+          }
+        }, 50);
+      } else {
+        recog.start();
+      }
+    } catch (e) {
+      console.error(e);
+      GD.trStatus("نتوانست دیکته را شروع کند", true);
+      GD._recogActive = false;
+    }
+  };
+
+  // ==================================================================
+  // تمرین خواندن + مقایسه تلفظ (حالت شنیداری)
+  // ==================================================================
+  GD.SAMPLES = [
+    // —— A1 ——
+    { id: "s1", level: "A1", title: "سلام و احوال‌پرسی", text: "Guten Tag! Wie geht es Ihnen? Mir geht es gut, danke. Und Ihnen?" },
+    { id: "s2", level: "A1", title: "خودم را معرفی می‌کنم", text: "Ich heiße Anna. Ich komme aus Deutschland. Ich wohne in Berlin und lerne Deutsch." },
+    { id: "s3", level: "A1", title: "در کافه", text: "Ich möchte einen Kaffee und ein Stück Kuchen, bitte. Was kostet das?" },
+    { id: "s11", level: "A1", title: "اعداد و ساعت", text: "Es ist halb acht. Der Zug fährt um zehn Uhr. Ich habe zwei Brüder und eine Schwester." },
+    { id: "s12", level: "A1", title: "خانواده", text: "Das ist meine Mutter. Sie heißt Maria. Mein Vater arbeitet in einem Büro. Wir wohnen zusammen." },
+    { id: "s13", level: "A1", title: "در خیابان", text: "Entschuldigung, wo ist der Bahnhof? Gehen Sie geradeaus und dann links. Vielen Dank!" },
+    { id: "s14", level: "A1", title: "غذا و نوشیدنی", text: "Ich esse gerne Brot mit Käse. Zum Frühstück trinke ich Tee. Am Wochenende koche ich oft Pasta." },
+    { id: "s15", level: "A1", title: "رنگ و لباس", text: "Meine Jacke ist blau. Ich trage heute ein schwarzes Hemd und braune Schuhe." },
+    // —— A2 ——
+    { id: "s4", level: "A2", title: "برنامه روزانه", text: "Ich stehe um sieben Uhr auf. Dann frühstücke ich und gehe zur Arbeit. Am Abend lese ich ein Buch." },
+    { id: "s5", level: "A2", title: "در فروشگاه", text: "Entschuldigung, wo finde ich die Milch? Die Milch ist im Kühlschrank. Vielen Dank für Ihre Hilfe!" },
+    { id: "s6", level: "A2", title: "آب و هوا", text: "Heute ist das Wetter schön. Die Sonne scheint und es ist warm. Morgen soll es regnen." },
+    { id: "s16", level: "A2", title: "قرار ملاقات", text: "Können wir uns morgen um drei Uhr treffen? Ja, das passt mir. Dann sehen wir uns vor dem Kino." },
+    { id: "s17", level: "A2", title: "در پزشک", text: "Ich habe Kopfschmerzen und fühle mich schwach. Seit wann haben Sie die Beschwerden? Seit gestern Abend." },
+    { id: "s18", level: "A2", title: "خانه و اجاره", text: "Die Wohnung hat zwei Zimmer und eine kleine Küche. Die Miete kostet achthundert Euro im Monat." },
+    { id: "s19", level: "A2", title: "سفر با قطار", text: "Ich möchte eine Fahrkarte nach München. Einfach oder hin und zurück? Hin und zurück, bitte. Zweite Klasse." },
+    { id: "s20", level: "A2", title: "عادات و سرگرمی", text: "In meiner Freizeit spiele ich Fußball und höre Musik. Am Sonntag gehe ich oft spazieren." },
+    { id: "s21", level: "A2", title: "در اداره پست", text: "Ich möchte dieses Paket nach Iran schicken. Wie schwer ist es? Zwei Kilo. Das kostet zwölf Euro." },
+    // —— B1 ——
+    { id: "s7", level: "B1", title: "سفر", text: "Letztes Jahr bin ich nach Österreich gefahren. Ich habe viele Berge gesehen und bin viel gewandert. Es war ein wunderschöner Urlaub." },
+    { id: "s8", level: "B1", title: "یادگیری زبان", text: "Ich lerne seit einem Jahr Deutsch. Am Anfang war es schwer, aber jetzt verstehe ich schon viel. Ich möchte bald B2 erreichen." },
+    { id: "s9", level: "B1", title: "در رستوران", text: "Könnten Sie mir bitte die Speisekarte bringen? Ich hätte gerne das Tagesgericht und ein Glas Wasser ohne Kohlensäure." },
+    { id: "s10", level: "B1", title: "نظر در مورد شهر", text: "Die Stadt ist sehr lebendig. Es gibt viele Cafés, Parks und Museen. Ich fühle mich hier sehr wohl und möchte länger bleiben." },
+    { id: "s22", level: "B1", title: "مصاحبه شغلی", text: "Warum möchten Sie bei uns arbeiten? Ich habe Erfahrung in diesem Bereich und lerne gerne Neues. Wann können Sie anfangen?" },
+    { id: "s23", level: "B1", title: "مشکل در محل کار", text: "Entschuldigung, der Drucker funktioniert nicht. Könnten Sie bitte den Techniker anrufen? Ja, ich kümmere mich sofort darum." },
+    { id: "s24", level: "B1", title: "نظر موافق / مخالف", text: "Ich bin der Meinung, dass öffentlicher Verkehr wichtiger ist als neue Straßen. Das spart Geld und schützt die Umwelt." },
+    { id: "s25", level: "B1", title: "داستان کوتاه گذشته", text: "Als ich Kind war, habe ich oft bei meinen Großeltern übernachtet. Wir haben zusammen gespielt und Geschichten erzählt." },
+    { id: "s26", level: "B1", title: "برنامه برای آینده", text: "Nächstes Jahr möchte ich eine Weiterbildung machen. Danach hoffe ich, eine bessere Stelle zu finden und umzuziehen." },
+    { id: "s27", level: "B1", title: "شکایت و درخواست", text: "Leider ist mein Zimmer nicht sauber. Könnten Sie bitte jemanden schicken? Außerdem funktioniert das WLAN nicht." },
+    { id: "s28", level: "B1", title: "توصیف شخص", text: "Mein Kollege ist sehr hilfsbereit und geduldig. Er erklärt alles klar und hat immer gute Ideen für das Team." },
+    { id: "s29", level: "B1", title: "محیط زیست", text: "Viele Menschen fahren mit dem Fahrrad zur Arbeit. Das ist gesünder und besser für die Luft in der Stadt." },
+    { id: "s30", level: "B1", title: "خبر و رسانه", text: "Heute habe ich im Radio gehört, dass die Preise wieder steigen. Viele Familien müssen deshalb sparen." }
+  ];
+
+  GD._practiceTarget = "";
+
+  GD.fillSampleSelect = function () {
+    const sel = GD.$("tr-sample");
+    if (!sel) return;
+    // فقط یک بار پر شود
+    if (sel.options.length > 1) return;
+    for (const s of GD.SAMPLES) {
+      const opt = document.createElement("option");
+      opt.value = s.id;
+      opt.textContent = s.level + " · " + s.title;
+      sel.appendChild(opt);
+    }
+  };
+
+  GD.showSample = function (id) {
+    const box = GD.$("tr-sample-text");
+    const cmp = GD.$("tr-compare");
+    if (!box) return;
+    cmp && cmp.classList.add("hidden");
+    GD._practiceTarget = "";
+
+    if (!id) {
+      box.classList.add("hidden");
+      box.innerHTML = "";
+      return;
+    }
+    const s = GD.SAMPLES.find(x => x.id === id);
+    if (!s) return;
+
+    GD._practiceTarget = s.text;
+    // برای تمرین خواندن، جهت را به آلمانی→فارسی تنظیم کن
+    const dirSel = GD.$("tr-dir");
+    if (dirSel && dirSel.value !== "de|fa") {
+      dirSel.value = "de|fa";
+      dirSel.dispatchEvent(new Event("change"));
+    }
+    box.classList.remove("hidden");
+    box.innerHTML =
+      '<span class="sample-label">📖 این متن را بلند بخوانید (سپس 🎤 بزنید)</span>' +
+      '<div class="sample-body">' + GD.esc(s.text) + '</div>' +
+      '<div class="sample-actions">' +
+        '<button type="button" class="btn secondary" id="btn-sample-speak">🔊 بشنو</button>' +
+        '<button type="button" class="btn secondary" id="btn-sample-copy">کپی به کادر</button>' +
+        '<button type="button" class="btn" id="btn-sample-compare" style="display:none">مقایسه با دیکته</button>' +
+      '</div>';
+
+    // bind local buttons
+    const speakBtn = GD.$("btn-sample-speak");
+    if (speakBtn) speakBtn.onclick = () => GD.speak(s.text);
+    const copyBtn = GD.$("btn-sample-copy");
+    if (copyBtn) copyBtn.onclick = () => {
+      const ta = GD.$("tr-input");
+      if (ta) { ta.value = s.text; ta.focus(); }
+    };
+    const cmpBtn = GD.$("btn-sample-compare");
+    if (cmpBtn) {
+      cmpBtn.style.display = "none";
+      cmpBtn.onclick = () => GD.compareDictation();
+    }
+  };
+
+  // نرمال‌سازی برای مقایسه (حروف کوچک، حذف علائم اضافی)
+  GD.normalizeForCompare = function (t) {
+    return (t || "")
+      .toLowerCase()
+      .replace(/[.,!?;:„“"'\-–—()]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  };
+
+  // مقایسه ساده مبتنی بر کلمات (LCS-inspired highlight)
+  GD.compareDictation = function () {
+    const target = GD._practiceTarget;
+    const said = (GD.$("tr-input") && GD.$("tr-input").value || "").trim();
+    const box = GD.$("tr-compare");
+    if (!box) return;
+
+    if (!target) {
+      GD.trStatus("ابتدا یک متن نمونه انتخاب کنید", true);
+      return;
+    }
+    if (!said) {
+      GD.trStatus("هنوز چیزی دیکته نشده. با 🎤 بخوانید.", true);
+      return;
+    }
+
+    const tWords = GD.normalizeForCompare(target).split(" ").filter(Boolean);
+    const sWords = GD.normalizeForCompare(said).split(" ").filter(Boolean);
+
+    // الگوریتم ساده: برای هر کلمه هدف، نزدیک‌ترین تطابق در گفته‌شده
+    const used = new Set();
+    let matched = 0;
+    const targetHtml = [];
+    const saidHtml = [];
+
+    // ساخت نقشه کلمات گفته‌شده
+    const sMap = sWords.map((w, i) => ({ w, i }));
+
+    for (const tw of tWords) {
+      let found = -1;
+      for (let j = 0; j < sMap.length; j++) {
+        if (used.has(sMap[j].i)) continue;
+        if (sMap[j].w === tw) { found = j; break; }
+      }
+      if (found >= 0) {
+        matched++;
+        used.add(sMap[found].i);
+        targetHtml.push('<span class="ok">' + GD.esc(tw) + '</span>');
+      } else {
+        targetHtml.push('<span class="miss">' + GD.esc(tw) + '</span>');
+      }
+    }
+
+    for (let i = 0; i < sWords.length; i++) {
+      if (used.has(i)) {
+        saidHtml.push('<span class="ok">' + GD.esc(sWords[i]) + '</span>');
+      } else {
+        saidHtml.push('<span class="bad">' + GD.esc(sWords[i]) + '</span>');
+      }
+    }
+
+    const score = tWords.length ? Math.round((matched / tWords.length) * 100) : 0;
+    let scoreMsg = "";
+    if (score >= 90) scoreMsg = "عالی! تقریباً کامل.";
+    else if (score >= 70) scoreMsg = "خوب است، کمی تمرین بیشتر.";
+    else if (score >= 50) scoreMsg = "متوسط — دوباره با دقت بخوانید.";
+    else scoreMsg = "نیاز به تمرین بیشتر دارد.";
+
+    box.classList.remove("hidden");
+    box.innerHTML =
+      '<h4>مقایسه تلفظ / دیکته</h4>' +
+      '<div class="cmp-row"><div class="cmp-label">متن اصلی</div><div class="cmp-text">' + targetHtml.join(" ") + '</div></div>' +
+      '<div class="cmp-row"><div class="cmp-label">آنچه شما گفتید</div><div class="cmp-text">' + (saidHtml.length ? saidHtml.join(" ") : '<span class="bad">(خالی)</span>') + '</div></div>' +
+      '<div class="score">دقت تقریبی: <b>' + score + '٪</b> — ' + scoreMsg + '</div>' +
+      '<div class="hint" style="margin-top:8px;font-size:.75rem">سبز = درست · زرد = جاافتاده · قرمز خط‌خورده = اضافه یا اشتباه</div>';
+
+    // دکمه مقایسه را هم نشان بده
+    const cmpBtn = GD.$("btn-sample-compare");
+    if (cmpBtn) cmpBtn.style.display = "";
+  };
+
+  // بعد از پایان دیکته، اگر تمرین فعال بود، دکمه مقایسه را نشان بده و پیشنهاد مقایسه کن
+  GD.afterDictationEnd = function () {
+    const t = (GD.$("tr-input").value || "").trim();
+    if (t && GD._practiceTarget) {
+      GD.trStatus("متن دریافت شد. می‌توانید «مقایسه با دیکته» را بزنید یا ترجمه کنید.", false);
+      const cmpBtn = GD.$("btn-sample-compare");
+      if (cmpBtn) cmpBtn.style.display = "";
+      // اختیاری: مقایسه خودکار
+      // GD.compareDictation();
+    } else if (t) {
+      GD.trStatus("متن دریافت شد. می‌توانید «ترجمه و تحلیل» بزنید.", false);
+    } else {
+      GD.trStatus("دیکته تمام شد", false);
+    }
+  };
+
+  // ==================================================================
   // کارت واژه و مودال
   // ==================================================================
   // نمایش «جمع» اسم (Plural)
@@ -569,12 +1073,41 @@ select,input[type=number]{background:#0f172a;border:1px solid #475569;color:#fff
     return '<div class="plural"><span class="lbl">جمع · Plural</span>' + body + "</div>";
   };
 
+  // نمایش دسته‌ها: ایموجی + نام فارسی (ترتیب نمایش در تنظیمات همین ترتیب است)
+  GD.CHAPTER_META = {
+    "Begrüßung": ["👋", "سلام و احوال‌پرسی"], "Umgangssprache": ["💬", "محاوره‌ای"], "Redewendungen": ["🎯", "اصطلاحات"],
+    "Alltagssätze": ["🗣️", "جمله‌های کاربردی"],
+    "Alltag": ["🏠", "روزمره"], "Vergleich": ["⚖️", "مقایسه و متضاد"], "Mann und Frau": ["👫", "مرد و زن"],
+    "Familie": ["👨‍👩‍👧", "خانواده"], "Gefühle": ["💛", "احساسات"], "Essen": ["🍽️", "غذا"], "Wohnen": ["🏡", "مسکن"],
+    "Reisen": ["✈️", "سفر"], "Freizeit": ["🎮", "اوقات فراغت"], "Natur": ["🌿", "طبیعت"], "Gesundheit": ["🩺", "سلامت"],
+    "Lernen": ["🎓", "یادگیری"], "Arbeit": ["💼", "کار و شغل"], "Wirtschaft": ["📈", "اقتصاد"], "Gesellschaft": ["👥", "جامعه"],
+    "Politik": ["🏛️", "سیاست"], "Recht": ["📜", "حقوق و قانون"], "Wissenschaft": ["🔬", "علم و پژوهش"], "Technik": ["🔧", "فناوری"],
+    "Obst": ["🍎", "میوه و آجیل"], "Gemüse": ["🥦", "سبزیجات و سبزی‌خوردن"], "Gewürze": ["🧂", "ادویه و چاشنی"], "Verben": ["🔄", "افعال پرکاربرد"], "Nützliches": ["🔑", "کاربردی و پرمصرف"],
+    "Medien": ["📰", "رسانه"], "Umwelt": ["♻️", "محیط زیست"], "Kultur": ["🎭", "فرهنگ و هنر"], "Abstrakt": ["💡", "مفاهیم و قیدها"]
+  };
+  GD.chapterLabel = function (c) {
+    const m = GD.CHAPTER_META[c];
+    return m ? m[0] + " " + c + " · " + m[1] : c;
+  };
+
+  // نمایش معنی‌های متعدد فارسی به‌صورت لیست خوانا
+  GD.formatPersianHTML = function (p) {
+    if (!p) return "";
+    const esc = GD.esc;
+    const parts = String(p).split(/\s*[،؛\/|]\s*/).map(x => x.trim()).filter(Boolean);
+    if (parts.length <= 1) return esc(p);
+    return parts.map((m, i) =>
+      `<div class="mean-item"><span class="mean-n">${i + 1}</span> ${esc(m)}</div>`
+    ).join("");
+  };
+
   // ساخت HTML کارت یک واژه
   // showTenses = true  → زمان‌های Präteritum/Perfekt و دکمه صرف کامل (برای افعال) نمایش داده می‌شود
   GD.renderCard = function (w, showTenses) {
     const esc = GD.esc;
-    let h = `<div class="chapter">${esc(w.c || "عمومی")}${w._custom ? ' <span class="tag ai-tag">AI</span>' : ""}</div>
-      <div class="word-main">${esc(w.g)}</div>${GD.pluralHTML(w)}<div class="ipa">${esc(w.i || "")}</div><div class="persian">${esc(w.p || "")}</div>`;
+    let h = `<div class="chapter">${esc(w.c ? GD.chapterLabel(w.c) : "عمومی")}${w.lv ? ' <span class="level">' + esc(w.lv) + '</span>' : ""}${w._custom ? ' <span class="tag ai-tag">AI</span>' : ""}</div>
+      <div class="word-main">${esc(w.g)}</div>${GD.pluralHTML(w)}<div class="ipa">${esc(w.i || "")}</div>
+      <div class="persian">${GD.formatPersianHTML(w.p || "")}</div>`;
 
     // جمله مثال
     if (w.ed) h += `<div class="example"><div class="de">${esc(w.ed)}</div><div class="fa">${esc(w.ef || "")}</div></div>`;
@@ -612,11 +1145,30 @@ select,input[type=number]{background:#0f172a;border:1px solid #475569;color:#fff
     GD.openModal(w.g, h);
   };
 
-  // نمایش جزئیات یک واژه در مودال
+  // نمایش جزئیات یک واژه در مودال (+ سایر معانی / هم‌آواها در صورت وجود)
   GD.showWordDetail = function (german) {
     const w = GD.state.words.find(x => x.g === german);
     if (!w) return;
-    GD.openModal(w.g, GD.renderCard(w, true));
+    let body = GD.renderCard(w, true);
+    // سایر مدخل‌های هم‌نام (مثلاً Bank = بانک / نیمکت)
+    try {
+      const an = GD.getAnalyzer();
+      const key = (german.replace(/^(der|die|das)\s+/i, "").split(/\s+/)[0] || "").toLowerCase();
+      const others = (an.lex.get(key) || []).filter(x => x.g !== w.g);
+      if (others.length) {
+        const esc = GD.esc;
+        body += `<div style="margin-top:14px;padding-top:12px;border-top:1px solid #334155">
+          <div style="font-size:.8rem;color:var(--accent);margin-bottom:8px">سایر معانی / هم‌آواها</div>`;
+        for (const o of others.slice(0, 6)) {
+          body += `<div class="result-item" data-word="${esc(o.g)}" style="margin-bottom:6px;cursor:pointer">
+            <div class="g">${esc(o.g)}</div>
+            <div class="p">${esc(o.p || "")}</div>
+          </div>`;
+        }
+        body += `</div>`;
+      }
+    } catch (e) {}
+    GD.openModal(w.g, body);
   };
 
   // باز و بسته کردن مودال
@@ -645,6 +1197,7 @@ select,input[type=number]{background:#0f172a;border:1px solid #475569;color:#fff
     const S = GD.state;
     let pool = S.settings.onlyVerbs ? S.verbs : S.words;
     if (S.settings.chapter) pool = pool.filter(w => w.c === S.settings.chapter);
+    if (S.settings.level) pool = pool.filter(w => w.lv === S.settings.level);
 
     const day = GD.getDayNumber(), seed = day * 7919;
     const sorted = pool.slice().sort((a, b) => GD.hash(a.g + seed) - GD.hash(b.g + seed));
@@ -694,6 +1247,7 @@ select,input[type=number]{background:#0f172a;border:1px solid #475569;color:#fff
       const w = S.words[i];
       if ((w.g && w.g.toLowerCase().includes(qLow)) ||   // کلمه آلمانی
           (w.pl && w.pl.length > 2 && w.pl.toLowerCase().includes(qLow)) ||   // شکل جمع
+          (w.f && w.f.toLowerCase().includes(qLow)) ||   // شکل‌های فعل (ging, gegangen, ...)
           (w.p && w.p.includes(q)) ||                    // ترجمه فارسی
           (w.ed && w.ed.toLowerCase().includes(qLow)))   // جمله مثال
         results.push(w);
@@ -709,7 +1263,7 @@ select,input[type=number]{background:#0f172a;border:1px solid #475569;color:#fff
     hint.classList.add("hidden");
     let html = "";
     for (const w of results) {
-      html += `<div class="result-item" data-word="${esc(w.g)}"><div class="g">${esc(w.g)}${w.f ? ' <span class="tag">فعل</span>' : ""}${w._custom ? ' <span class="tag ai-tag">AI</span>' : ""}</div><div class="p">${esc(w.p)}</div></div>`;
+      html += `<div class="result-item" ${w.kp ? `data-conj="${esc(w.g)}"` : `data-word="${esc(w.g)}"`}><div class="g">${esc(w.g)}${w.f ? ' <span class="tag">فعل</span>' : ""}${w._custom ? ' <span class="tag ai-tag">AI</span>' : ""}</div><div class="p">${esc(w.p)}</div></div>`;
     }
     box.innerHTML = html;
   };
@@ -743,12 +1297,16 @@ select,input[type=number]{background:#0f172a;border:1px solid #475569;color:#fff
     const S = GD.state, esc = GD.esc;
     const box = GD.$("grammar-list");
     let html = "";
-    for (const level of ["A1", "A2", "B1"]) {
+    for (const level of ["A1", "A2", "B1", "B2"]) {
       const items = S.grammar.filter(g => g.level === level);
+      if (window.GD_LICENSE && !GD_LICENSE.allows(level)) {
+        html += `<h3 style="margin:14px 0 6px;color:var(--muted)">${level} 🔒</h3><div class="hint">دروس این سطح با لایسنس بالاتر باز می‌شود.</div>`;
+        continue;
+      }
       if (!items.length) continue;
       html += `<h3 style="margin:14px 0 6px;color:var(--accent)">${level}</h3>`;
       for (const g of items) {
-        html += `<div class="grammar-item" data-gram="${g.id}"><div><div style="font-weight:600">${esc(g.title_fa || g.title)}</div><div style="font-size:.78rem;color:var(--muted);direction:ltr;text-align:right">${esc(g.title)}</div></div><span class="level">${g.level}</span></div>`;
+        html += `<div class="grammar-item" data-gram="${g.id}"><div><div style="font-weight:600">${esc(window.GD_UIDE ? g.title : (g.title_fa || g.title))}</div><div style="font-size:.78rem;color:var(--muted);direction:ltr;text-align:right">${window.GD_UIDE ? "" : esc(g.title)}</div></div><span class="level">${g.level}</span></div>`;
       }
     }
     box.innerHTML = html || `<div class="empty">درسی یافت نشد</div>`;
@@ -768,9 +1326,35 @@ select,input[type=number]{background:#0f172a;border:1px solid #475569;color:#fff
         h += `<div class="example" style="margin-bottom:6px"><div class="de">${esc(ex.de || "")}</div><div class="fa">${esc(ex.fa || "")}</div></div>`;
       }
     }
+    if (g.quiz && g.quiz.length) {
+      h += `<h3 style="margin:16px 0 6px;color:var(--accent)">آزمون کوتاه</h3>`;
+      g.quiz.forEach((q, qi) => {
+        h += `<div class="gquiz" data-qi="${qi}" data-ans="${q.answer}" style="margin-bottom:12px"><div style="direction:ltr;text-align:left;font-weight:600;margin-bottom:6px">${esc(q.q)}</div><div class="gq-opts" style="display:flex;flex-direction:column;gap:6px">`;
+        q.options.forEach((o, oi) => {
+          h += `<button type="button" class="gq-opt" data-opt="${oi + 1}" style="direction:ltr;text-align:left;background:#0f172a;color:var(--text);border:1px solid #334155;border-radius:10px;padding:9px 12px;font-size:.88rem;cursor:pointer">${esc(o)}</button>`;
+        });
+        h += `</div><div class="gq-exp" style="display:none;margin-top:6px;font-size:.82rem;color:var(--muted)">${esc(q.explain || "")}</div></div>`;
+      });
+    }
     h += `<button class="btn ai" style="width:100%;margin-top:14px" data-expand-gram="${g.id}">✨ تقویت این درس با هوش مصنوعی</button>`;
-    GD.openModal(g.title_fa || g.title, h);
+    GD.openModal(window.GD_UIDE ? g.title : (g.title_fa || g.title), h);
   };
+
+  // پاسخ دادن به آزمون‌های گرامر (تفویض رویداد روی بدنه‌ی مودال)
+  document.addEventListener("click", function (e) {
+    const btn = e.target.closest(".gq-opt");
+    if (!btn) return;
+    const box = btn.closest(".gquiz");
+    if (!box || box.dataset.done) return;
+    box.dataset.done = "1";
+    const ans = box.dataset.ans, picked = btn.dataset.opt;
+    box.querySelectorAll(".gq-opt").forEach(b => {
+      if (b.dataset.opt === ans) { b.style.background = "rgba(34,197,94,.2)"; b.style.borderColor = "#22c55e"; }
+      else if (b === btn) { b.style.background = "rgba(239,68,68,.2)"; b.style.borderColor = "#ef4444"; }
+    });
+    const exp = box.querySelector(".gq-exp");
+    if (exp) { exp.style.display = "block"; exp.textContent = (picked === ans ? "✅ درست! " : "❌ نادرست. ") + exp.textContent; }
+  });
 
   // ==================================================================
   // هوش مصنوعی
@@ -821,7 +1405,7 @@ select,input[type=number]{background:#0f172a;border:1px solid #475569;color:#fff
 
   // ساخت اطلاعات کامل یک واژه آلمانی (IPA، ترجمه، مثال، صرف فعل و ...)
   GD.generateWord = async function (germanWord) {
-    const system = `You are a German language expert for Persian speakers (B1 level). 
+    const system = `You are a German language expert for Persian speakers (B1-B2 level). 
   Return ONLY valid JSON with these exact keys (use empty string if not applicable):
   {
     "g": "German word with article if noun",
@@ -1397,27 +1981,51 @@ select,input[type=number]{background:#0f172a;border:1px solid #475569;color:#fff
       }));
     }
 
-    // متن راهنما برای یک توکن (هنگام کلیک)
+    // شکستن معنی فارسی به چند حس (با ، ؛ یا /)
+    formatMeanings(p) {
+      if (!p) return "";
+      const parts = String(p).split(/\s*[،؛\/|]\s*/).map(x => x.trim()).filter(Boolean);
+      if (parts.length <= 1) return p;
+      return parts.map((m, i) => (i === 0 ? "• " : "• ") + m).join("\n");
+    }
+
+    // متن راهنما برای یک توکن (هنگام کلیک) — همهٔ معانی و مدخل‌های هم‌نام
     describe(res, i) {
       const t = res.tokens[i];
       if (!t.alpha) return "";
       const lines = [], v = res.verbs[i];
       if (v && v.tier === 1) {
-        for (const [lab, e] of v.pairs) if (e) lines.push(`فعل · ${t.w}: ${lab} (${LABEL_FA[lab] || ""}) از «${(this.meta.get(e) || {}).inf || ""}» — ${e.p}`);
+        for (const [lab, e] of v.pairs) if (e) {
+          const mean = this.formatMeanings(e.p);
+          lines.push(`فعل · ${t.w}: ${lab} (${LABEL_FA[lab] || ""}) از «${(this.meta.get(e) || {}).inf || ""}»`);
+          lines.push(mean);
+        }
       } else if (v) lines.push(`فعل احتمالی · ${t.w} (در لیست لغات نیست؛ شکل کلمه شبیه فعل است)`);
       if (res.plurals[i]) {
         const [e, kind] = res.plurals[i];
-        lines.push(`اسم · ${t.w}: جمع (${kind}) از ${e.g} — ${e.p}`);
+        lines.push(`اسم · ${t.w}: جمع (${kind}) از ${e.g}`);
+        lines.push(this.formatMeanings(e.p));
       } else {
         let es = this.lex.get(t.l) || [];
-        if (t.cap && this.nounsSg.has(t.l)) es = [this.nounsSg.get(t.l)];
-        for (const e of es.slice(0, 2)) {
+        if (t.cap && this.nounsSg.has(t.l)) {
+          // اولویت با اسم، ولی سایر مدخل‌ها (فعل/صفت هم‌آوا) را هم نگه دار
+          const noun = this.nounsSg.get(t.l);
+          const rest = es.filter(e => e !== noun);
+          es = noun ? [noun, ...rest] : es;
+        }
+        // همهٔ مدخل‌های مرتبط (نه فقط ۲ تا)
+        const seenG = new Set();
+        for (const e of es) {
           if (v && e.kp) continue;
+          if (seenG.has(e.g)) continue;
+          seenG.add(e.g);
           const pl = (e.pl || "").trim();
           let extra = "";
           if (pl && pl !== "-" && pl !== "Pl.") extra = ` · Plural: die ${pl}`;
           else if (pl === "-") extra = " · (kein Plural)";
-          lines.push(`${e.g}  ${e.i || ""} — ${e.p}${extra}`);
+          lines.push(`${e.g}  ${e.i || ""}${extra}`);
+          lines.push(this.formatMeanings(e.p));
+          if (e.ed) lines.push(`مثال: ${e.ed}`);
         }
       }
       return lines.length ? lines.join("\n") : "«" + t.w + "» در لیست لغات برنامه نیست.";
@@ -1713,7 +2321,7 @@ select,input[type=number]{background:#0f172a;border:1px solid #475569;color:#fff
     h += `<div class="card"><h3 class="tr-h">گرامرهای این متن</h3>`;
     if (res.grammar.length) {
       for (const g of res.grammar) {
-        h += `<div class="grammar-item" data-gram="${esc(g.id)}"><div><div style="font-weight:600">${esc(g.title_fa || g.title)}</div><div style="font-size:.76rem;color:var(--muted);direction:ltr;text-align:right">${esc(g.notes.join("  |  "))}</div></div><span class="level">${esc(g.level)}</span></div>`;
+        h += `<div class="grammar-item" data-gram="${esc(g.id)}"><div><div style="font-weight:600">${esc(window.GD_UIDE ? g.title : (g.title_fa || g.title))}</div><div style="font-size:.76rem;color:var(--muted);direction:ltr;text-align:right">${esc(g.notes.join("  |  "))}</div></div><span class="level">${esc(g.level)}</span></div>`;
       }
     } else h += `<div class="hint">قاعدهٔ گرامری مشخصی تشخیص داده نشد.</div>`;
     h += `</div>`;
@@ -1740,7 +2348,7 @@ select,input[type=number]{background:#0f172a;border:1px solid #475569;color:#fff
       const es = (an.nounsSg.has(t.l) && t.cap) ? [an.nounsSg.get(t.l)] : (an.lex.get(t.l) || []);
       for (const e of es.slice(0, 2)) if (!seen.has(e)) { seen.add(e); h += `<button class="btn secondary" data-word="${esc(e.g)}">جزئیات: ${esc(e.g)}</button>`; }
     }
-    for (const g of res.grammar) if (g.tokens.includes(i)) h += `<button class="btn ai" data-gram="${esc(g.id)}">📖 ${esc(g.title_fa || g.title)}</button>`;
+    for (const g of res.grammar) if (g.tokens.includes(i)) h += `<button class="btn ai" data-gram="${esc(g.id)}">📖 ${esc(window.GD_UIDE ? g.title : (g.title_fa || g.title))}</button>`;
     h += `</div>`;
     const box = GD.$("tr-info");
     box.innerHTML = h;
@@ -1752,8 +2360,10 @@ select,input[type=number]{background:#0f172a;border:1px solid #475569;color:#fff
   // ==================================================================
   // تعویض تب فعال
   GD.switchTab = function (tab) {
+    // اگر دیکته در تب متن فعال بود و تب عوض شد، متوقف کن
+    if (tab !== "text" && GD._recogActive) GD.stopDictation();
     document.querySelectorAll("#main-nav button")
-      .forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      .forEach(b => { const on = b.dataset.tab === tab; b.classList.toggle("active", on); if (on && b.scrollIntoView) b.scrollIntoView({ inline: "center", block: "nearest" }); });
     for (const t of ["daily", "leitner", "text", "search", "verbs", "grammar", "ai", "settings"]) {
       const el = GD.$("tab-" + t);
       if (el) el.classList.toggle("hidden", t !== tab);
@@ -1782,12 +2392,18 @@ select,input[type=number]{background:#0f172a;border:1px solid #475569;color:#fff
     const S = GD.state, $ = GD.$;
 
     // پر کردن لیست فصل‌ها (از روی داده‌ها)
-    const chapters = [...new Set(S.words.map(w => w.c).filter(Boolean))].sort();
+    const counts = {};
+    for (const w of S.words) if (w.c) counts[w.c] = (counts[w.c] || 0) + 1;
+    const order = Object.keys(GD.CHAPTER_META);
+    const chapters = Object.keys(counts).sort((a, b) => {
+      const ia = order.indexOf(a), ib = order.indexOf(b);
+      return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib) || a.localeCompare(b);
+    });
     const sel = $("filter-chapter");
     sel.innerHTML = `<option value="">همه</option>`;
     for (const c of chapters) {
       const o = document.createElement("option");
-      o.value = c; o.textContent = c;
+      o.value = c; o.textContent = GD.chapterLabel(c) + " (" + counts[c] + ")";
       sel.appendChild(o);
     }
 
@@ -1795,6 +2411,8 @@ select,input[type=number]{background:#0f172a;border:1px solid #475569;color:#fff
     $("per-day").value = S.settings.perDay;
     $("only-verbs").checked = S.settings.onlyVerbs;
     $("filter-chapter").value = S.settings.chapter || "";
+    if (window.GD_LICENSE) GD_LICENSE.applyUi();
+    $("filter-level").value = S.settings.level || "";
     $("api-key").value = S.settings.apiKey || "";
     $("api-base").value = S.settings.apiBase || "";
     // مهاجرت مدل‌های حذف‌شده به مدل جایگزین
@@ -1902,8 +2520,18 @@ select,input[type=number]{background:#0f172a;border:1px solid #475569;color:#fff
       if (tk) GD.showTokenInfo(+tk.dataset.tok);
     });
     $("btn-tr-go").onclick = () => GD.runText();
-    $("btn-tr-clear").onclick = () => { $("tr-input").value = ""; $("tr-out").innerHTML = ""; $("tr-status").classList.add("hidden"); GD._res = null; };
+    $("btn-tr-clear").onclick = () => {
+      if (GD._recogActive) GD.stopDictation();
+      $("tr-input").value = "";
+      $("tr-out").innerHTML = "";
+      $("tr-status").classList.add("hidden");
+      GD._res = null;
+      const cmp = $("tr-compare");
+      if (cmp) { cmp.classList.add("hidden"); cmp.innerHTML = ""; }
+      // نمونه را پاک نکن — کاربر ممکن است دوباره بخواهد بخواند
+    };
     $("btn-tr-speak").onclick = () => { const t = $("tr-input").value.trim(); if (t) GD.speak(t.slice(0, 400)); };
+    $("btn-tr-mic").onclick = () => GD.startDictation();
     $("btn-tr-paste").onclick = () => {
       if (!navigator.clipboard || !navigator.clipboard.readText) { alert("مرورگر اجازهٔ Paste خودکار نمی‌دهد؛ متن را دستی جایگذاری کنید."); return; }
       navigator.clipboard.readText().then(t => { $("tr-input").value = t; }).catch(() => alert("دسترسی به کلیپ‌بورد داده نشد."));
@@ -1912,14 +2540,29 @@ select,input[type=number]{background:#0f172a;border:1px solid #475569;color:#fff
       const fa = e.target.value === "fa|de";
       const ta = $("tr-input");
       ta.style.direction = fa ? "rtl" : "ltr"; ta.style.textAlign = fa ? "right" : "left";
-      ta.placeholder = fa ? "متن فارسی را بنویسید…" : "متن آلمانی را بنویسید یا Paste کنید…";
+      ta.placeholder = fa ? "متن فارسی را بنویسید…" : "متن آلمانی را بنویسید، Paste کنید یا با میکروفون بخوانید…";
+      // اگر دیکته در حال اجراست، زبان را به‌روز کن و دوباره شروع کن
+      if (GD._recogActive) {
+        GD.stopDictation();
+        setTimeout(() => GD.startDictation(), 300);
+      }
     };
+    // تمرین خواندن
+    GD.fillSampleSelect();
+    $("tr-sample").onchange = e => GD.showSample(e.target.value);
     window.addEventListener("online", GD.updateNet);
     window.addEventListener("offline", GD.updateNet);
 
     // --- مودال ---
     $("modal-close").onclick = GD.closeModal;
     $("modal").addEventListener("click", e => { if (e.target.id === "modal") GD.closeModal(); });
+    // دکمه‌های داخل مودال (صرف کامل فعل / جزئیات واژه) — مودال بیرون از #content است
+    $("modal-body").addEventListener("click", e => {
+      const conj = e.target.closest("[data-conj]");
+      if (conj) { GD.showFullConj(conj.dataset.conj); return; }
+      const word = e.target.closest("[data-word]");
+      if (word) { GD.showWordDetail(word.dataset.word); return; }
+    });
 
     // --- تنظیمات ---
     $("per-day").onchange = e => {
@@ -1928,6 +2571,7 @@ select,input[type=number]{background:#0f172a;border:1px solid #475569;color:#fff
     };
     $("only-verbs").onchange = e => { S.settings.onlyVerbs = e.target.checked; GD.saveSettings(); GD.buildDailyList(); };
     $("filter-chapter").onchange = e => { S.settings.chapter = e.target.value; GD.saveSettings(); GD.buildDailyList(); };
+    $("filter-level").onchange = e => { S.settings.level = e.target.value; GD.saveSettings(); GD.buildDailyList(); };
     $("btn-reset").onclick = () => {
       if (confirm("روز شمار از اول شروع شود؟")) {
         S.settings.startDate = new Date().toISOString().slice(0, 10);
@@ -1969,5 +2613,9 @@ select,input[type=number]{background:#0f172a;border:1px solid #475569;color:#fff
   GD.loadData();
 })();
   </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./js/supabase-config.js"></script>
+  <script src="./js/auth-sync.js"></script>
+  <script src="./js/pwa-install.js"></script>
 </body>
 </html>
