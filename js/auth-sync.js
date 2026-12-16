@@ -63,8 +63,8 @@
         await L.set(t, currentUser.id);
         const p = L.premiumInfo();
         // دریافت محتوای پولی: بار اول، تغییر سطح، یا تازه‌سازی هفتگی
-        if (!p || p.tier !== t || Date.now() - p.at > 7 * 864e5) {
-          try { await L.fetchPremium(client, t); needReload = !p || p.tier !== t; }
+        if (!p || p.tier !== t || (p.v || 1) < 2 || Date.now() - p.at > 7 * 864e5) {
+          try { await L.fetchPremium(client, t); needReload = !p || p.tier !== t || (p.v || 1) < 2; }
           catch (e) { console.warn("premium download:", e); status("دریافت محتوای لایسنس ناموفق بود؛ اینترنت را بررسی و دوباره وارد شوید.", true); }
         }
       } else await L.clear();

@@ -29,6 +29,7 @@
   <title>German Daily</title>
   <script src="./js/i18n.js"></script>
   <script src="./js/license.js"></script>
+  <script src="./js/app-update.js"></script>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
     <style>
@@ -725,6 +726,7 @@ select,input[type=number]{background:#0f172a;border:1px solid #475569;color:#fff
   };
 
   GD.startDictation = function () {
+    if (GD.speechLocked()) return;
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) {
       alert("مرورگر شما از تشخیص گفتار پشتیبانی نمی‌کند.\nروی آیفون از Safari استفاده کنید و صفحه را با HTTPS باز کنید.\nروی اندروید Chrome بهتر کار می‌کند.");
@@ -863,55 +865,40 @@ select,input[type=number]{background:#0f172a;border:1px solid #475569;color:#fff
   // ==================================================================
   // تمرین خواندن + مقایسه تلفظ (حالت شنیداری)
   // ==================================================================
-  GD.SAMPLES = [
-    // —— A1 ——
-    { id: "s1", level: "A1", title: "سلام و احوال‌پرسی", text: "Guten Tag! Wie geht es Ihnen? Mir geht es gut, danke. Und Ihnen?" },
-    { id: "s2", level: "A1", title: "خودم را معرفی می‌کنم", text: "Ich heiße Anna. Ich komme aus Deutschland. Ich wohne in Berlin und lerne Deutsch." },
-    { id: "s3", level: "A1", title: "در کافه", text: "Ich möchte einen Kaffee und ein Stück Kuchen, bitte. Was kostet das?" },
-    { id: "s11", level: "A1", title: "اعداد و ساعت", text: "Es ist halb acht. Der Zug fährt um zehn Uhr. Ich habe zwei Brüder und eine Schwester." },
-    { id: "s12", level: "A1", title: "خانواده", text: "Das ist meine Mutter. Sie heißt Maria. Mein Vater arbeitet in einem Büro. Wir wohnen zusammen." },
-    { id: "s13", level: "A1", title: "در خیابان", text: "Entschuldigung, wo ist der Bahnhof? Gehen Sie geradeaus und dann links. Vielen Dank!" },
-    { id: "s14", level: "A1", title: "غذا و نوشیدنی", text: "Ich esse gerne Brot mit Käse. Zum Frühstück trinke ich Tee. Am Wochenende koche ich oft Pasta." },
-    { id: "s15", level: "A1", title: "رنگ و لباس", text: "Meine Jacke ist blau. Ich trage heute ein schwarzes Hemd und braune Schuhe." },
-    // —— A2 ——
-    { id: "s4", level: "A2", title: "برنامه روزانه", text: "Ich stehe um sieben Uhr auf. Dann frühstücke ich und gehe zur Arbeit. Am Abend lese ich ein Buch." },
-    { id: "s5", level: "A2", title: "در فروشگاه", text: "Entschuldigung, wo finde ich die Milch? Die Milch ist im Kühlschrank. Vielen Dank für Ihre Hilfe!" },
-    { id: "s6", level: "A2", title: "آب و هوا", text: "Heute ist das Wetter schön. Die Sonne scheint und es ist warm. Morgen soll es regnen." },
-    { id: "s16", level: "A2", title: "قرار ملاقات", text: "Können wir uns morgen um drei Uhr treffen? Ja, das passt mir. Dann sehen wir uns vor dem Kino." },
-    { id: "s17", level: "A2", title: "در پزشک", text: "Ich habe Kopfschmerzen und fühle mich schwach. Seit wann haben Sie die Beschwerden? Seit gestern Abend." },
-    { id: "s18", level: "A2", title: "خانه و اجاره", text: "Die Wohnung hat zwei Zimmer und eine kleine Küche. Die Miete kostet achthundert Euro im Monat." },
-    { id: "s19", level: "A2", title: "سفر با قطار", text: "Ich möchte eine Fahrkarte nach München. Einfach oder hin und zurück? Hin und zurück, bitte. Zweite Klasse." },
-    { id: "s20", level: "A2", title: "عادات و سرگرمی", text: "In meiner Freizeit spiele ich Fußball und höre Musik. Am Sonntag gehe ich oft spazieren." },
-    { id: "s21", level: "A2", title: "در اداره پست", text: "Ich möchte dieses Paket nach Iran schicken. Wie schwer ist es? Zwei Kilo. Das kostet zwölf Euro." },
-    // —— B1 ——
-    { id: "s7", level: "B1", title: "سفر", text: "Letztes Jahr bin ich nach Österreich gefahren. Ich habe viele Berge gesehen und bin viel gewandert. Es war ein wunderschöner Urlaub." },
-    { id: "s8", level: "B1", title: "یادگیری زبان", text: "Ich lerne seit einem Jahr Deutsch. Am Anfang war es schwer, aber jetzt verstehe ich schon viel. Ich möchte bald B2 erreichen." },
-    { id: "s9", level: "B1", title: "در رستوران", text: "Könnten Sie mir bitte die Speisekarte bringen? Ich hätte gerne das Tagesgericht und ein Glas Wasser ohne Kohlensäure." },
-    { id: "s10", level: "B1", title: "نظر در مورد شهر", text: "Die Stadt ist sehr lebendig. Es gibt viele Cafés, Parks und Museen. Ich fühle mich hier sehr wohl und möchte länger bleiben." },
-    { id: "s22", level: "B1", title: "مصاحبه شغلی", text: "Warum möchten Sie bei uns arbeiten? Ich habe Erfahrung in diesem Bereich und lerne gerne Neues. Wann können Sie anfangen?" },
-    { id: "s23", level: "B1", title: "مشکل در محل کار", text: "Entschuldigung, der Drucker funktioniert nicht. Könnten Sie bitte den Techniker anrufen? Ja, ich kümmere mich sofort darum." },
-    { id: "s24", level: "B1", title: "نظر موافق / مخالف", text: "Ich bin der Meinung, dass öffentlicher Verkehr wichtiger ist als neue Straßen. Das spart Geld und schützt die Umwelt." },
-    { id: "s25", level: "B1", title: "داستان کوتاه گذشته", text: "Als ich Kind war, habe ich oft bei meinen Großeltern übernachtet. Wir haben zusammen gespielt und Geschichten erzählt." },
-    { id: "s26", level: "B1", title: "برنامه برای آینده", text: "Nächstes Jahr möchte ich eine Weiterbildung machen. Danach hoffe ich, eine bessere Stelle zu finden und umzuziehen." },
-    { id: "s27", level: "B1", title: "شکایت و درخواست", text: "Leider ist mein Zimmer nicht sauber. Könnten Sie bitte jemanden schicken? Außerdem funktioniert das WLAN nicht." },
-    { id: "s28", level: "B1", title: "توصیف شخص", text: "Mein Kollege ist sehr hilfsbereit und geduldig. Er erklärt alles klar und hat immer gute Ideen für das Team." },
-    { id: "s29", level: "B1", title: "محیط زیست", text: "Viele Menschen fahren mit dem Fahrrad zur Arbeit. Das ist gesünder und besser für die Luft in der Stadt." },
-    { id: "s30", level: "B1", title: "خبر و رسانه", text: "Heute habe ich im Radio gehört, dass die Preise wieder steigen. Viele Familien müssen deshalb sparen." }
-  ];
+  GD.SAMPLES = [];   // متن‌های تمرین خواندن پولی‌اند و از Storage خصوصی (بعد از لایسنس) می‌آیند
 
   GD._practiceTarget = "";
 
   GD.fillSampleSelect = function () {
     const sel = GD.$("tr-sample");
     if (!sel) return;
-    // فقط یک بار پر شود
-    if (sel.options.length > 1) return;
+    while (sel.options.length > 1) sel.remove(1);
+    const L = window.GD_LICENSE;
+    GD.SAMPLES = L ? L.premiumSamples() : [];
     for (const s of GD.SAMPLES) {
       const opt = document.createElement("option");
       opt.value = s.id;
       opt.textContent = s.level + " · " + s.title;
       sel.appendChild(opt);
     }
+    // سطح‌های قفل: بدون نمایش متن، فقط اعلام قفل بودن
+    if (L) for (const lv of ["A1", "A2", "B1"]) {
+      if (L.allows(lv)) continue;
+      const opt = document.createElement("option");
+      opt.disabled = true;
+      opt.textContent = "🔒 " + lv + " — با لایسنس سطح " + L.needFor(lv) + " باز می‌شود";
+      sel.appendChild(opt);
+    }
+  };
+
+  // قفل ویژگی‌های سطح بالا (میکروفن / دیکته / مقایسه): از لایسنس ۲
+  GD.speechLocked = function () {
+    const L = window.GD_LICENSE;
+    if (L && !L.can(L.FEATURE_TIER.speech)) {
+      GD.trStatus("🔒 میکروفن، دیکته و مقایسه با لایسنس سطح ۲ باز می‌شود.", true);
+      return true;
+    }
+    return false;
   };
 
   GD.showSample = function (id) {
@@ -972,6 +959,7 @@ select,input[type=number]{background:#0f172a;border:1px solid #475569;color:#fff
 
   // مقایسه ساده مبتنی بر کلمات (LCS-inspired highlight)
   GD.compareDictation = function () {
+    if (GD.speechLocked()) return;
     const target = GD._practiceTarget;
     const said = (GD.$("tr-input") && GD.$("tr-input").value || "").trim();
     const box = GD.$("tr-compare");
@@ -2601,9 +2589,7 @@ select,input[type=number]{background:#0f172a;border:1px solid #475569;color:#fff
   // نقطه شروع
   // ==================================================================
   // ثبت Service Worker برای کار آفلاین (PWA)
-  if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("./sw.js").catch(() => {});
-  }
+  // ثبت و به‌روزرسانی خودکار: js/app-update.js
 
   // ترتیب راه‌اندازی:
   // ۱) ثبت رویدادها  ۲) خواندن تنظیمات  ۳) خواندن واژه‌های شخصی  ۴) بارگذاری داده‌ها (که در پایان initApp را صدا می‌زند)

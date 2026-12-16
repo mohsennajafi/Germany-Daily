@@ -1,5 +1,5 @@
 /* German Daily service worker - local-first app shell + translation cache. */
-const CACHE = "gd-shell-v53";
+const CACHE = "gd-shell-v55";
 const TR_CACHE = "gd-translate-v1";
 const TR_HOSTS = ["translate.googleapis.com", "api.mymemory.translated.net"];
 const TR_MAX = 500;
@@ -7,11 +7,11 @@ const ASSETS = [
   "./", "./index.html", "./words.min.json", "./grammar.json",
   "./manifest.json", "./icon.svg", "./icons/icon-192.png",
   "./icons/icon-512.png", "./icons/apple-touch-icon.png",
-  "./js/supabase-config.js", "./js/auth-sync.js", "./js/pwa-install.js", "./js/i18n.js", "./js/license.js"
+  "./js/supabase-config.js", "./js/auth-sync.js", "./js/pwa-install.js", "./js/i18n.js", "./js/license.js", "./js/app-update.js"
 ];
 
 self.addEventListener("install", event => {
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting()));
+  event.waitUntil(caches.open(CACHE).then(cache => Promise.all(ASSETS.map(u => cache.add(new Request(u, { cache: "reload" }))))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", event => {
@@ -30,7 +30,7 @@ async function trimTranslateCache() {
 
 function isSameOrigin(url) { return url.origin === self.location.origin; }
 function isShellAsset(url) {
-  return /\/(index\.html|words\.min\.json|grammar\.json|manifest\.json|icon\.svg|auth-sync\.js|pwa-install\.js|i18n\.js|license\.js|supabase-config\.js|icon-192\.png|icon-512\.png|apple-touch-icon\.png)$/.test(url.pathname) || url.pathname.endsWith("/");
+  return /\/(index\.html|words\.min\.json|grammar\.json|manifest\.json|icon\.svg|auth-sync\.js|pwa-install\.js|i18n\.js|license\.js|app-update\.js|supabase-config\.js|icon-192\.png|icon-512\.png|apple-touch-icon\.png)$/.test(url.pathname) || url.pathname.endsWith("/");
 }
 
 self.addEventListener("fetch", event => {

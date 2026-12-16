@@ -7,6 +7,8 @@
 (function () {
   "use strict";
   const KEY = "gd_license_v1", BUCKET = "premium-words";
+  const PREMIUM_V = 2;   // نسخهٔ قالب ذخیره‌ی محتوای پولی (با تغییر، دوباره دریافت می‌شود)
+  const FEATURE_TIER = { speech: 2 };   // میکروفن + دیکته + مقایسه فقط از لایسنس ۲
   const GRACE_MS = 30 * 24 * 3600 * 1000;
   const TIERS = [
     { id: 0, name: "رایگان",   levels: ["A1"],                         limit: 200, label: "A1 · ۲۰۰ لغت" },
@@ -37,6 +39,8 @@
   const tier = () => (cur ? cur.tier : 0);
   const info = () => TIERS[tier()];
   const allows = lv => info().levels.includes(lv);
+  const can = n => tier() >= n;
+  const needFor = lv => (lv === "A1" || lv === "A2" ? 1 : lv === "B1" ? 2 : 3);
 
   // قبل از ساخت لیست‌ها صدا زده می‌شود (loadData)
   async function preload() {
@@ -44,21 +48,23 @@
     if (!cur) return;
     try { premium = (await idbGet("premium")) || null; } catch (_) {}
   }
-  const premiumInfo = () => (premium ? { tier: premium.tier, at: premium.at } : null);
+  const premiumInfo = () => (premium ? { tier: premium.tier, at: premium.at, v: premium.v || 1 } : null);
+  const premiumSamples = () => (premium && premium.samples ? premium.samples.filter(x => allows(x.level)) : []);
   const premiumGrammar = () => (premium ? premium.grammar.filter(g => allows(g.level)) : []);
 
   // دریافت فایل‌های t1..tN از Storage خصوصی (فقط اگر لایسنس معتبر باشد، سرور اجازه می‌دهد)
   async function fetchPremium(client, t) {
-    const words = [], grammar = [];
+    const words = [], grammar = [], samples = [];
     for (let i = 1; i <= t; i++) {
       const { data, error } = await client.storage.from(BUCKET).download(`t${i}.json`);
       if (error) throw error;
       const o = JSON.parse(await data.text());
-      words.push(...(o.words || [])); grammar.push(...(o.grammar || []));
+      words.push(...(o.words || [])); grammar.push(...(o.grammar || [])); samples.push(...(o.samples || []));
     }
     words.forEach(w => { w._prem = true; }); grammar.forEach(g => { g._prem = true; });
-    await idbSet("premium", { tier: t, at: Date.now(), words, grammar });
-    premium = { tier: t, at: Date.now(), words, grammar };
+    const rec = { v: PREMIUM_V, tier: t, at: Date.now(), words, grammar, samples };
+    await idbSet("premium", rec);
+    premium = rec;
   }
 
   // واژه‌های عمومی (رایگان) + محتوای پولی مجاز
@@ -103,12 +109,19 @@
         o.textContent = locked ? base + " 🔒" : base;
       }
     }
+    // دکمهٔ میکروفن (دیکته و مقایسه) فقط با لایسنس ۲
+    const mic = document.getElementById("btn-tr-mic");
+    if (mic) {
+      const ok = can(FEATURE_TIER.speech);
+      mic.textContent = ok ? "🎤" : "🔒";
+      mic.title = ok ? "دیکته با صدا — متن را بخوانید تا تایپ شود" : "میکروفن، دیکته و مقایسه با لایسنس سطح ۲ باز می‌شود";
+    }
     const S = window.GD && GD.state;
     if (S && S.settings && S.settings.level && !allows(S.settings.level)) {
       S.settings.level = ""; GD.saveSettings && GD.saveSettings();
     }
   }
 
-  window.GD_LICENSE = { TIERS, tier, info, allows, filterWords, set, clear, applyUi,
+  window.GD_LICENSE = { TIERS, FEATURE_TIER, can, needFor, premiumSamples, tier, info, allows, filterWords, set, clear, applyUi,
                         preload, fetchPremium, premiumInfo, premiumGrammar };
 })();
