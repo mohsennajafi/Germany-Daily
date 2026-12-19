@@ -65,6 +65,10 @@ body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background
 
 /* ===== هدر و نوار تب‌ها ===== */
 header{background:linear-gradient(135deg,#1e3a8a 0%,#1d4ed8 55%,#0ea5e9 130%);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;box-shadow:0 4px 18px rgba(14,30,80,.45)}
+/* نوار بالا: زیر ساعت/ناچ موبایل نرود و دکمه‌های ورود و زبان همیشه دیده شوند */
+header{padding-top:calc(env(safe-area-inset-top,0px) + 18px);padding-right:max(16px,env(safe-area-inset-right));padding-left:max(16px,env(safe-area-inset-left));flex-wrap:wrap;gap:8px}
+.header-actions{flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:480px){header{padding-top:calc(env(safe-area-inset-top,0px) + 26px)}}
 header h1{font-size:1.1rem;font-weight:800;letter-spacing:.2px;text-shadow:0 1px 6px rgba(0,0,0,.3)}
 .badge{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.25);padding:3px 11px;border-radius:20px;font-size:.72rem;backdrop-filter:blur(4px)}
 nav{display:flex;gap:6px;padding:9px 8px 8px;background:linear-gradient(180deg,#1e293b,#172033);border-bottom:1px solid #334155;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity}
@@ -439,7 +443,7 @@ select,input[type=number]{background:#0f172a;border:1px solid #475569;color:#fff
   // کلیدهای ذخیره‌سازی در localStorage
   GD.KEYS = {
     SETTINGS: "gd_v3",        // تنظیمات کاربر
-    WORDS:    "gd_words_v26",  // کش لیست واژگان (v26: ۵۰۲۹ واژه؛ v25: ۳۷۷۴ واژه؛ v24: ۳۵۸۰ واژه؛ v23: صرف کامل ~۳۰۰ فعل دیگر؛ v22: صرف کامل ۱۰ فعل جدید؛ v21: +۲۶ واژه Begegnungen B1؛ v20: ۳۴۴۶ واژه + حمل‌ونقل، غذا، رسانه و حروف ربط Begegnungen)
+    WORDS:    "gd_words_v36",  // کش لیست واژگان (v26: ۵۰۲۹ واژه؛ v25: ۳۷۷۴ واژه؛ v24: ۳۵۸۰ واژه؛ v23: صرف کامل ~۳۰۰ فعل دیگر؛ v22: صرف کامل ۱۰ فعل جدید؛ v21: +۲۶ واژه Begegnungen B1؛ v20: ۳۴۴۶ واژه + حمل‌ونقل، غذا، رسانه و حروف ربط Begegnungen)
     GRAMMAR:  "gd_gram_v6",   // کش درس‌های گرامر (v6: ۶۶ درس + آزمون)
     CUSTOM:   "gd_custom_v3"  // واژه‌های ساخته‌شده با هوش مصنوعی
   };
@@ -1071,7 +1075,19 @@ select,input[type=number]{background:#0f172a;border:1px solid #475569;color:#fff
     "Lernen": ["🎓", "یادگیری"], "Arbeit": ["💼", "کار و شغل"], "Wirtschaft": ["📈", "اقتصاد"], "Gesellschaft": ["👥", "جامعه"],
     "Politik": ["🏛️", "سیاست"], "Recht": ["📜", "حقوق و قانون"], "Wissenschaft": ["🔬", "علم و پژوهش"], "Technik": ["🔧", "فناوری"],
     "Obst": ["🍎", "میوه و آجیل"], "Gemüse": ["🥦", "سبزیجات و سبزی‌خوردن"], "Gewürze": ["🧂", "ادویه و چاشنی"], "Verben": ["🔄", "افعال پرکاربرد"], "Nützliches": ["🔑", "کاربردی و پرمصرف"],
-    "Medien": ["📰", "رسانه"], "Umwelt": ["♻️", "محیط زیست"], "Kultur": ["🎭", "فرهنگ و هنر"], "Abstrakt": ["💡", "مفاهیم و قیدها"]
+    "Medien": ["📰", "رسانه"], "Umwelt": ["♻️", "محیط زیست"], "Kultur": ["🎭", "فرهنگ و هنر"], "Abstrakt": ["💡", "مفاهیم و قیدها"],
+    "Pronomen": ["👤", "ضمایر"], "Sätze": ["💬", "جمله‌های کاربردی"], "Wortformen": ["🔤", "شکل‌های کلمه (از مثال‌ها)"], "Wetter": ["⛅", "آب‌وهوا"], "Trennbare Verben": ["🧩", "افعال جداشدنی"], "Adjektive": ["🎨", "صفت‌ها"], "Adverbien": ["⏱️", "قیدها"], "Präpositionen": ["📍", "حروف اضافه"], "Konjunktionen": ["🔗", "حروف ربط"], "Partikeln": ["💬", "ادات و کلمات کوتاه"]
+  };
+  
+  // چند مثال برای هر لغت (جداکننده ¦): هر جفت آلمانی/فارسی یک کادر
+  GD.exBlocks = function (ed, ef, showFa) {
+    const D = String(ed || "").split(/\s*¦\s*/), F = String(ef || "").split(/\s*¦\s*/);
+    let o = "";
+    D.forEach((d, i) => {
+      if (!d) return;
+      o += `<div class="example"${i ? ' style="margin-top:6px"' : ""}><div class="de">${GD.esc(d)}</div>${showFa === false ? "" : `<div class="fa">${GD.esc(F[i] || "")}</div>`}</div>`;
+    });
+    return o;
   };
   GD.chapterLabel = function (c) {
     const m = GD.CHAPTER_META[c];
@@ -1098,7 +1114,7 @@ select,input[type=number]{background:#0f172a;border:1px solid #475569;color:#fff
       <div class="persian">${GD.formatPersianHTML(w.p || "")}</div>`;
 
     // جمله مثال
-    if (w.ed) h += `<div class="example"><div class="de">${esc(w.ed)}</div><div class="fa">${esc(w.ef || "")}</div></div>`;
+    if (w.ed) h += GD.exBlocks(w.ed, w.ef, true);
     // مثال جمع (فقط اسم‌هایی که جمع دارند)
     if (w.pld) h += `<div class="example pl-ex"><div class="lbl2">جمع · مثال</div><div class="de">${esc(w.pld)}</div><div class="fa">${esc(w.plf || "")}</div></div>`;
 
@@ -1601,7 +1617,7 @@ select,input[type=number]{background:#0f172a;border:1px solid #475569;color:#fff
       <div class="card">
         <div class="chapter">جعبه ${L.b} · ${r.idx + 1}/${r.list.length}</div>
         <div class="word-main">${esc(w.g)}</div>${GD.pluralHTML(w)}`;
-    if (w.ed) h += `<div class="example"><div class="de">${esc(w.ed)}</div>${r.shown ? `<div class="fa">${esc(w.ef || "")}</div>` : ""}</div>`;
+    if (w.ed) h += GD.exBlocks(w.ed, w.ef, !!r.shown);
     if (r.shown) {
       h += `<div class="ipa" style="margin-top:12px">${esc(w.i || "")}</div><div class="persian">${esc(w.p || "")}</div>`;
       if (w.pld) h += `<div class="example pl-ex"><div class="lbl2">جمع · مثال</div><div class="de">${esc(w.pld)}</div><div class="fa">${esc(w.plf || "")}</div></div>`;
